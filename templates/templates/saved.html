@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Recipes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-title">
+        <h2><i class="fas fa-heart" style="color: var(--danger);"></i> Your Saved Recipes</h2>
+    </div>
+    
+    {% if recipes %}
+    <div class="recipe-grid">
+        {% for recipe in recipes %}
+        <div class="card">
+            <div class="card-img-container">
+                {% if recipe.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                         alt="{{ recipe.title }}" 
+                         class="card-img"
+                         onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='<div class=\'card-img-placeholder\'><i class=\'fas fa-utensils\'></i></div>';">
+                {% else %}
+                    <div class="card-img-placeholder">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                {% endif %}
+                <span class="card-badge badge-{{ recipe.difficulty|lower }}">
+                    {{ recipe.difficulty }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+                </h3>
+                <p class="card-text">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                <div class="card-meta">
+                    <span><i class="far fa-clock"></i> {{ recipe.time_required }} mins</span>
+                    <span><i class="fas fa-star" style="color: #ffc107;"></i> {{ recipe.rating }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                <a href="{{ url_for('unsave_recipe', recipe_id=recipe.id) }}" class="btn btn-outline btn-sm" style="border-color: var(--danger); color: var(--danger);">
+                    <i class="fas fa-heart-broken"></i> Remove
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-heart-broken"></i>
+        <h3>No Saved Recipes</h3>
+        <p>You haven't saved any recipes yet. Browse recipes and save the ones you love!</p>
+        <a href="{{ url_for('recipes') }}" class="btn btn-primary">
+            <i class="fas fa-book-open"></i> Browse Recipes
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

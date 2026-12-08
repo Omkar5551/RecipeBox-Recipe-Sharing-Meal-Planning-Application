@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Add Recipe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .image-upload-area.drag-over {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        transform: scale(1.02);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <i class="fas fa-plus-circle"></i>
+        <h2>Add New Recipe</h2>
+        <p>Share your culinary creation with the world!</p>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data" id="recipeForm">
+        <!-- Image Upload -->
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-image"></i> Recipe Image
+            </label>
+            <div class="image-upload-area" id="dropArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p style="font-size: 1.1rem; font-weight: 600; color: var(--dark);">Drag & drop or click to upload</p>
+                <p style="color: var(--gray);">PNG, JPG, GIF up to 16MB</p>
+                <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                <img id="imagePreview" src="#" alt="Preview" class="image-preview">
+            </div>
+        </div>
+        
+        <!-- Basic Info -->
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-heading"></i> Recipe Title *
+            </label>
+            <input type="text" class="form-control" name="title" placeholder="e.g., Creamy Pasta Alfredo" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-align-left"></i> Description *
+            </label>
+            <textarea class="form-control" name="description" placeholder="Briefly describe your recipe..." required></textarea>
+        </div>
+        
+        <!-- Category & Cuisine -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-tag"></i> Category *
+                </label>
+                <select class="form-control" name="category" required>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Non-Veg">Non-Veg</option>
+                    <option value="Dessert">Dessert</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Soup">Soup</option>
+                    <option value="Salad">Salad</option>
+                    <option value="Snack">Snack</option>
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-globe"></i> Cuisine *
+                </label>
+                <select class="form-control" name="cuisine" required>
+                    <option value="Indian">Indian</option>
+                    <option value="Italian">Italian</option>
+                    <option value="Japanese">Japanese</option>
+                    <option value="Chinese">Chinese</option>
+                    <option value="Thai">Thai</option>
+                    <option value="Mexican">Mexican</option>
+                    <option value="American">American</option>
+                    <option value="Greek">Greek</option>
+                    <option value="International">International</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Time & Difficulty -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="far fa-clock"></i> Time Required (mins) *
+                </label>
+                <input type="number" class="form-control" name="time_required" placeholder="e.g., 30" value="30" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-chart-line"></i> Difficulty *
+                </label>
+                <select class="form-control" name="difficulty" required>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Serves & Rating -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-users"></i> Serves *
+                </label>
+                <input type="number" class="form-control" name="serves" placeholder="e.g., 4" value="4" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-star"></i> Rating (0-5)
+                </label>
+                <input type="number" class="form-control" name="rating" placeholder="e.g., 4.5" step="0.1" min="0" max="5" value="4.0">
+            </div>
+        </div>
+        
+        <!-- Nutrition Info -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-fire"></i> Calories
+                </label>
+                <input type="number" class="form-control" name="calories" placeholder="e.g., 450">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-drumstick-bite"></i> Protein (g)
+                </label>
+                <input type="number" class="form-control" name="protein" placeholder="e.g., 25">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-bread-slice"></i> Carbs (g)
+                </label>
+                <input type="number" class="form-control" name="carbs" placeholder="e.g., 35">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-oil-can"></i> Fat (g)
+                </label>
+                <input type="number" class="form-control" name="fat" placeholder="e.g., 15">
+            </div>
+        </div>
+        
+        <!-- Ingredients -->
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-shopping-basket"></i> Ingredients * (comma separated)
+            </label>
+            <textarea class="form-control" name="ingredients" placeholder="e.g., Pasta, Butter, Garlic, Cream, Parmesan Cheese" required></textarea>
+            <small style="color: var(--gray);">Separate each ingredient with a comma</small>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-list-ol"></i> Instructions * (one step per line)
+            </label>
+            <textarea class="form-control" name="instructions" placeholder="1. First step&#10;2. Second step&#10;3. Third step" required></textarea>
+            <small style="color: var(--gray);">Write each step on a new line</small>
+        </div>
+        
+        <!-- Submit Buttons -->
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">
+                <i class="fas fa-plus-circle"></i> Add Recipe
+            </button>
+            <a href="{{ url_for('recipes') }}" class="btn btn-outline btn-lg" style="flex: 1;">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Image Upload Preview
+function previewImage(input) {
+    const preview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Drag & Drop
+const dropArea = document.getElementById('dropArea');
+const imageInput = document.getElementById('imageInput');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropArea.addEventListener(eventName, preventDefaults, false);
+});
+
+function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+['dragenter', 'dragover'].forEach(eventName => {
+    dropArea.addEventListener(eventName, () => {
+        dropArea.classList.add('drag-over');
+    });
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropArea.addEventListener(eventName, () => {
+        dropArea.classList.remove('drag-over');
+    });
+});
+
+dropArea.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    imageInput.files = files;
+    previewImage(imageInput);
+});
+
+dropArea.addEventListener('click', () => {
+    imageInput.click();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping List{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <div class="section-title">
+        <h2><i class="fas fa-shopping-cart"></i> Shopping List</h2>
+        <a href="{{ url_for('meal_planner') }}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Planner
+        </a>
+    </div>
+    
+    {% if recipe_count > 0 or custom_items %}
+    <div class="shopping-list">
+        <!-- Custom Items -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <i class="fas fa-pencil-alt"></i> Custom Items
+            </h3>
+            
+            <!-- Add Custom Item Form -->
+            <form action="{{ url_for('add_shopping_item') }}" method="POST" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <input type="text" name="item" class="form-control" placeholder="Add custom item..." required>
+                <input type="text" name="quantity" class="form-control" placeholder="Qty" style="width: 100px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add
+                </button>
+            </form>
+            
+            <!-- Custom Items List -->
+            {% if custom_items %}
+                {% for item in custom_items %}
+                <div class="shopping-item {% if item.checked %}shopping-item-checked{% endif %}">
+                    <a href="{{ url_for('check_shopping_item', item_id=item.id) }}" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: inherit;">
+                        <input type="checkbox" class="shopping-item-checkbox" {% if item.checked %}checked{% endif %} onchange="window.location.href='{{ url_for('check_shopping_item', item_id=item.id) }}'">
+                        <span class="shopping-item-name">{{ item.item }}</span>
+                    </a>
+                    {% if item.quantity %}
+                    <span class="shopping-item-quantity">{{ item.quantity }}</span>
+                    {% endif %}
+                    <div class="shopping-item-actions">
+                        <a href="{{ url_for('delete_shopping_item', item_id=item.id) }}" class="btn-delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--gray); text-align: center; padding: 1rem;">
+                    No custom items yet. Add items above!
+                </p>
+            {% endif %}
+        </div>
+        
+        <!-- Recipe Ingredients -->
+        {% if shopping_items %}
+        <div>
+            <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <i class="fas fa-utensils"></i> From Meal Plan ({{ recipe_count }} recipes)
+            </h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                {% for ingredient, quantity in shopping_items.items() %}
+                <div class="shopping-item">
+                    <i class="fas fa-square" style="color: var(--primary);"></i>
+                    <span class="shopping-item-name">{{ ingredient }}</span>
+                    <span class="shopping-item-quantity">× {{ quantity }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Actions -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--gray-soft);">
+            <button onclick="window.print()" class="btn btn-outline">
+                <i class="fas fa-print"></i> Print List
+            </button>
+            <a href="{{ url_for('meal_planner') }}" class="btn btn-primary">
+                <i class="fas fa-calendar-alt"></i> Edit Meal Plan
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-shopping-basket"></i>
+        <h3>Your Shopping List is Empty</h3>
+        <p>Add meals to your meal planner to generate a shopping list!</p>
+        <a href="{{ url_for('meal_planner') }}" class="btn btn-primary">
+            <i class="fas fa-calendar-alt"></i> Go to Meal Planner
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

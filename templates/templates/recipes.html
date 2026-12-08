@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}All Recipes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="section-title">
+        <h2><i class="fas fa-book-open"></i> All Recipes</h2>
+        <a href="{{ url_for('add_recipe') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Add New Recipe
+        </a>
+    </div>
+    
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <button class="filter-btn {% if not selected_category %}active{% endif %}" onclick="window.location.href='{{ url_for('recipes', search=search, sort=sort) }}'">
+                All
+            </button>
+            {% for category in categories %}
+            <button class="filter-btn {% if selected_category == category.category %}active{% endif %}" 
+                    onclick="window.location.href='{{ url_for('recipes', category=category.category, cuisine=selected_cuisine, difficulty=selected_difficulty, search=search, sort=sort) }}'">
+                {{ category.category }}
+            </button>
+            {% endfor %}
+        </div>
+        
+        <div class="filter-group">
+            <select class="form-control" style="width: auto;" onchange="window.location.href='{{ url_for('recipes', category=selected_category, cuisine=selected_cuisine, difficulty=selected_difficulty, search=search, sort=sort) }}&sort='+this.value">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="highest_rated" {% if sort == 'highest_rated' %}selected{% endif %}>Highest Rated</option>
+                <option value="most_viewed" {% if sort == 'most_viewed' %}selected{% endif %}>Most Viewed</option>
+                <option value="time_asc" {% if sort == 'time_asc' %}selected{% endif %}>Quickest</option>
+                <option value="time_desc" {% if sort == 'time_desc' %}selected{% endif %}>Longest</option>
+            </select>
+        </div>
+        
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search recipes..." value="{{ search }}" 
+                   onkeypress="if(event.keyCode==13){ window.location.href='{{ url_for('recipes', category=selected_category, cuisine=selected_cuisine, difficulty=selected_difficulty, sort=sort) }}&search='+this.value }">
+        </div>
+    </div>
+    
+    <!-- Recipes Grid -->
+    {% if recipes %}
+    <div class="recipe-grid">
+        {% for recipe in recipes %}
+        <div class="card">
+            <div class="card-img-container">
+                {% if recipe.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                         alt="{{ recipe.title }}" 
+                         class="card-img"
+                         onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='<div class=\'card-img-placeholder\'><i class=\'fas fa-utensils\'></i></div>';">
+                {% else %}
+                    <div class="card-img-placeholder">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                {% endif %}
+                <span class="card-badge badge-{{ recipe.difficulty|lower }}">
+                    {{ recipe.difficulty }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+                </h3>
+                <p class="card-text">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                <div class="card-meta">
+                    <span><i class="far fa-clock"></i> {{ recipe.time_required }} mins</span>
+                    <span><i class="fas fa-globe"></i> {{ recipe.cuisine }}</span>
+                    <span><i class="fas fa-eye"></i> {{ recipe.views }}</span>
+                </div>
+                <div class="card-rating">
+                    <i class="fas fa-star"></i>
+                    <span>{{ recipe.rating }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                {% if recipe.is_saved %}
+                    <a href="{{ url_for('unsave_recipe', recipe_id=recipe.id) }}" class="btn btn-outline btn-sm" style="border-color: var(--danger); color: var(--danger);">
+                        <i class="fas fa-heart-broken"></i> Unsave
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('save_recipe', recipe_id=recipe.id) }}" class="btn btn-outline btn-sm">
+                        <i class="fas fa-heart"></i> Save
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-utensils"></i>
+        <h3>No Recipes Found</h3>
+        <p>We couldn't find any recipes matching your criteria.</p>
+        <a href="{{ url_for('recipes') }}" class="btn btn-primary">
+            <i class="fas fa-redo-alt"></i> Clear Filters
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

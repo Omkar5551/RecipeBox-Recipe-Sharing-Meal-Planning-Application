@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - RecipeBox</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="background: linear-gradient(135deg, #f8faf9 0%, #f0f7f4 100%);">
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+        <div class="form-container" style="max-width: 500px; margin: 0;">
+            <div class="form-header">
+                <i class="fas fa-utensils" style="font-size: 3rem; color: var(--primary);"></i>
+                <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Create Account</h2>
+                <p style="color: var(--gray);">Join RecipeBox and start cooking!</p>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}" style="margin-bottom: 1.5rem;">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="post">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i> Username *
+                    </label>
+                    <input type="text" class="form-control" name="username" placeholder="Choose a username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-envelope"></i> Email *
+                    </label>
+                    <input type="email" class="form-control" name="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> Password *
+                    </label>
+                    <input type="password" class="form-control" name="password" placeholder="Minimum 6 characters" required>
+                    <small style="color: var(--gray);">Password must be at least 6 characters</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> Confirm Password *
+                    </label>
+                    <input type="password" class="form-control" name="confirm_password" placeholder="Re-enter your password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-bottom: 1rem;">
+                    <i class="fas fa-user-plus"></i> Sign Up
+                </button>
+                
+                <p style="text-align: center; color: var(--gray);">
+                    Already have an account? 
+                    <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 600; text-decoration: none;">
+                        Login here
+                    </a>
+                </p>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

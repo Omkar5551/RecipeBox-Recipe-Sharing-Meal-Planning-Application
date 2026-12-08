@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="display-title">Discover Delicious Recipes</h1>
+        <p>Explore 50+ handcrafted recipes from around the world. Cook like a pro!</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('recipes') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-book-open"></i> Browse Recipes
+            </a>
+            <a href="{{ url_for('add_recipe') }}" class="btn btn-outline btn-lg">
+                <i class="fas fa-plus-circle"></i> Add Recipe
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card animate-fade-in-up">
+            <div class="stat-icon">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <div class="stat-number">{{ total_recipes }}</div>
+            <div class="stat-label">Total Recipes</div>
+        </div>
+        <div class="stat-card animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div class="stat-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="stat-number">{{ saved_count }}</div>
+            <div class="stat-label">Saved Recipes</div>
+        </div>
+        <div class="stat-card animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div class="stat-icon">
+                <i class="fas fa-globe"></i>
+            </div>
+            <div class="stat-number">8</div>
+            <div class="stat-label">Cuisines</div>
+        </div>
+        <div class="stat-card animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-number">30</div>
+            <div class="stat-label">Avg Minutes</div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Recipes -->
+<div class="container">
+    <div class="section-title">
+        <h2><i class="fas fa-star"></i> Featured Recipes</h2>
+        <a href="{{ url_for('recipes', sort='highest_rated') }}">
+            View All <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    
+    <div class="recipe-grid">
+        {% for recipe in featured_recipes %}
+        <div class="card">
+            <div class="card-img-container">
+                {% if recipe.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                         alt="{{ recipe.title }}" 
+                         class="card-img"
+                         onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='<div class=\'card-img-placeholder\'><i class=\'fas fa-utensils\'></i></div>';">
+                {% else %}
+                    <div class="card-img-placeholder">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                {% endif %}
+                <span class="card-badge badge-{{ recipe.difficulty|lower }}">
+                    {{ recipe.difficulty }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+                </h3>
+                <p class="card-text">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                <div class="card-meta">
+                    <span><i class="far fa-clock"></i> {{ recipe.time_required }} mins</span>
+                    <span><i class="fas fa-users"></i> {{ recipe.serves }} serves</span>
+                </div>
+                <div class="card-rating">
+                    <i class="fas fa-star"></i>
+                    <span>{{ recipe.rating }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                <a href="{{ url_for('save_recipe', recipe_id=recipe.id) }}" class="btn btn-outline btn-sm">
+                    <i class="fas fa-heart"></i> Save
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="container">
+    <div class="section-title">
+        <h2><i class="fas fa-tags"></i> Categories</h2>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 3rem;">
+        {% for category in categories %}
+        <a href="{{ url_for('recipes', category=category.category) }}" class="card" style="text-align: center; padding: 2rem; text-decoration: none;">
+            <i class="fas fa-{% if category.category == 'Vegetarian' %}leaf{% elif category.category == 'Non-Veg' %}drumstick-bite{% elif category.category == 'Dessert' %}cake{% elif category.category == 'Healthy' %}apple-alt{% elif category.category == 'Soup' %}mug-hot{% elif category.category == 'Salad' %}carrot{% else %}utensils{% endif %}" 
+               style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+            <h3 style="color: var(--dark); margin-bottom: 0.5rem;">{{ category.category }}</h3>
+            <p style="color: var(--gray);">{{ category.count }} recipes</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Popular Recipes -->
+<div class="container">
+    <div class="section-title">
+        <h2><i class="fas fa-fire"></i> Popular Recipes</h2>
+        <a href="{{ url_for('recipes', sort='most_viewed') }}">
+            View All <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    
+    <div class="recipe-grid">
+        {% for recipe in popular_recipes[:3] %}
+        <div class="card">
+            <div class="card-img-container">
+                {% if recipe.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                         alt="{{ recipe.title }}" 
+                         class="card-img"
+                         onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='<div class=\'card-img-placeholder\'><i class=\'fas fa-utensils\'></i></div>';">
+                {% else %}
+                    <div class="card-img-placeholder">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                {% endif %}
+                <span class="card-badge" style="background: var(--accent); color: var(--dark);">
+                    <i class="fas fa-eye"></i> {{ recipe.views }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+                </h3>
+                <p class="card-text">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                <div class="card-meta">
+                    <span><i class="fas fa-globe"></i> {{ recipe.cuisine }}</span>
+                    <span><i class="fas fa-star" style="color: #ffc107;"></i> {{ recipe.rating }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Recipes -->
+<div class="container">
+    <div class="section-title">
+        <h2><i class="fas fa-clock"></i> Recently Added</h2>
+        <a href="{{ url_for('recipes', sort='newest') }}">
+            View All <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    
+    <div class="recipe-grid">
+        {% for recipe in recent_recipes[:3] %}
+        <div class="card">
+            <div class="card-img-container">
+                {% if recipe.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                         alt="{{ recipe.title }}" 
+                         class="card-img"
+                         onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='<div class=\'card-img-placeholder\'><i class=\'fas fa-utensils\'></i></div>';">
+                {% else %}
+                    <div class="card-img-placeholder">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                {% endif %}
+                <span class="card-badge" style="background: var(--info); color: white;">
+                    <i class="fas fa-clock"></i> New
+                </span>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+                </h3>
+                <p class="card-text">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                <div class="card-meta">
+                    <span><i class="fas fa-clock"></i> {{ recipe.time_required }} mins</span>
+                    <span><i class="fas fa-chart-line"></i> {{ recipe.difficulty }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

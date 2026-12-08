@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+<div class="recipe-detail">
+    <!-- Recipe Header with Image -->
+    <div class="recipe-detail-header">
+        {% if recipe.image_filename %}
+            <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                 alt="{{ recipe.title }}" 
+                 class="recipe-detail-img"
+                 onerror="this.onerror=null; this.src='https://via.placeholder.com/1200x400?text='+encodeURIComponent('{{ recipe.title }}');">
+        {% else %}
+            <div class="recipe-detail-img-placeholder">
+                <i class="fas fa-utensils"></i>
+            </div>
+        {% endif %}
+        <div class="recipe-detail-overlay">
+            <h1 class="recipe-detail-title">{{ recipe.title }}</h1>
+            <div class="recipe-detail-meta">
+                <span><i class="far fa-clock"></i> {{ recipe.time_required }} mins</span>
+                <span><i class="fas fa-chart-line"></i> {{ recipe.difficulty }}</span>
+                <span><i class="fas fa-users"></i> Serves {{ recipe.serves }}</span>
+                <span><i class="fas fa-globe"></i> {{ recipe.cuisine }}</span>
+                <span><i class="fas fa-eye"></i> {{ recipe.views }} views</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recipe Content -->
+    <div class="recipe-detail-content">
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-bottom: 2rem;">
+            {% if is_saved %}
+                <a href="{{ url_for('unsave_recipe', recipe_id=recipe.id) }}" class="btn btn-outline" style="border-color: var(--danger); color: var(--danger);">
+                    <i class="fas fa-heart-broken"></i> Unsave
+                </a>
+            {% else %}
+                <a href="{{ url_for('save_recipe', recipe_id=recipe.id) }}" class="btn btn-outline">
+                    <i class="fas fa-heart"></i> Save Recipe
+                </a>
+            {% endif %}
+            <a href="{{ url_for('meal_planner') }}?recipe_id={{ recipe.id }}" class="btn btn-accent">
+                <i class="fas fa-calendar-plus"></i> Add to Planner
+            </a>
+        </div>
+        
+        <!-- Description -->
+        <div class="recipe-section">
+            <h3><i class="fas fa-align-left"></i> Description</h3>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark);">{{ recipe.description }}</p>
+        </div>
+        
+        <!-- Quick Info -->
+        <div class="recipe-info-grid">
+            <div class="recipe-info-item">
+                <div class="recipe-info-label">Prep Time</div>
+                <div class="recipe-info-value"><i class="far fa-clock"></i> {{ recipe.time_required }} mins</div>
+            </div>
+            <div class="recipe-info-item">
+                <div class="recipe-info-label">Difficulty</div>
+                <div class="recipe-info-value"><i class="fas fa-chart-line"></i> {{ recipe.difficulty }}</div>
+            </div>
+            <div class="recipe-info-item">
+                <div class="recipe-info-label">Serves</div>
+                <div class="recipe-info-value"><i class="fas fa-users"></i> {{ recipe.serves }} people</div>
+            </div>
+            <div class="recipe-info-item">
+                <div class="recipe-info-label">Rating</div>
+                <div class="recipe-info-value">
+                    <i class="fas fa-star" style="color: #ffc107;"></i> {{ avg_rating }} ({{ review_count }} reviews)
+                </div>
+            </div>
+        </div>
+        
+        <!-- Nutrition Info -->
+        <div class="recipe-section">
+            <h3><i class="fas fa-chart-pie"></i> Nutrition Facts</h3>
+            <div class="nutrition-card">
+                <div class="nutrition-grid">
+                    <div class="nutrition-item">
+                        <div class="nutrition-value">{{ recipe.calories or 0 }}</div>
+                        <div class="nutrition-label">Calories</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-value">{{ recipe.protein or 0 }}g</div>
+                        <div class="nutrition-label">Protein</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-value">{{ recipe.carbs or 0 }}g</div>
+                        <div class="nutrition-label">Carbs</div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-value">{{ recipe.fat or 0 }}g</div>
+                        <div class="nutrition-label">Fat</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ingredients -->
+        <div class="recipe-section">
+            <h3><i class="fas fa-shopping-basket"></i> Ingredients</h3>
+            <div class="ingredient-pills">
+                {% for ingredient in ingredients %}
+                    <span class="ingredient-pill">{{ ingredient }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="recipe-section">
+            <h3><i class="fas fa-list-ol"></i> Instructions</h3>
+            <div class="instructions">
+                <ol>
+                    {% for line in recipe.instructions.split('\n') %}
+                        {% if line.strip() %}
+                            <li>{{ line.strip() }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+        
+        <!-- Reviews Section -->
+        <div class="reviews-section">
+            <h3 style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                <i class="fas fa-star" style="color: #ffc107;"></i> Reviews ({{ review_count }})
+            </h3>
+            
+            <!-- Add Review Form -->
+            <form action="{{ url_for('add_review', recipe_id=recipe.id) }}" method="POST" style="margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: var(--radius-lg);">
+                <h4 style="margin-bottom: 1rem;">Write a Review</h4>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                    <label style="font-weight: 600;">Rating:</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <select name="rating" class="form-control" style="width: auto;" required>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea name="comment" class="form-control" placeholder="Share your experience with this recipe..." required></textarea>
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                    <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+            </form>
+            
+            <!-- Reviews List -->
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="review-item">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <img src="https://ui-avatars.com/api/?name={{ review.username }}&background=2b8f5a&color=fff" 
+                                 alt="{{ review.username }}" 
+                                 class="reviewer-avatar">
+                            <div>
+                                <div class="reviewer-name">{{ review.username }}</div>
+                                <div class="review-date">{{ review.created_at[:10] }}</div>
+                            </div>
+                        </div>
+                        <div class="review-rating">
+                            {% for i in range(review.rating) %}
+                                <i class="fas fa-star"></i>
+                            {% endfor %}
+                            {% for i in range(5 - review.rating) %}
+                                <i class="far fa-star"></i>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="review-comment">
+                        {{ review.comment }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--gray); padding: 2rem;">
+                    No reviews yet. Be the first to review this recipe!
+                </p>
+            {% endif %}
+        </div>
+        
+        <!-- Related Recipes -->
+        {% if related_recipes %}
+        <div style="margin-top: 3rem;">
+            <h3 style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <i class="fas fa-link"></i> You Might Also Like
+            </h3>
+            <div class="recipe-grid">
+                {% for related in related_recipes %}
+                <div class="card">
+                    <div class="card-img-container">
+                        {% if related.image_filename %}
+                            <img src="{{ url_for('uploaded_file', filename=related.image_filename) }}" 
+                                 alt="{{ related.title }}" 
+                                 class="card-img">
+                        {% else %}
+                            <div class="card-img-placeholder">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <a href="{{ url_for('recipe_detail', recipe_id=related.id) }}">{{ related.title }}</a>
+                        </h4>
+                        <div class="card-meta">
+                            <span><i class="far fa-clock"></i> {{ related.time_required }} mins</span>
+                            <span><i class="fas fa-star" style="color: #ffc107;"></i> {{ related.rating }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

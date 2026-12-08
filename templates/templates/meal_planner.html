@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Meal Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-title">
+        <h2><i class="fas fa-calendar-alt"></i> Weekly Meal Planner</h2>
+    </div>
+    
+    <!-- Add Meal Form -->
+    <div class="form-container" style="margin-bottom: 2rem;">
+        <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+            <i class="fas fa-plus-circle" style="color: var(--primary);"></i>
+            Add Meal to Plan
+        </h3>
+        <form method="post">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Day</label>
+                    <select name="day" class="form-control" required>
+                        <option value="">Select day</option>
+                        {% for day in days %}
+                        <option value="{{ day }}">{{ day }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Meal Type</label>
+                    <select name="meal_type" class="form-control" required>
+                        {% for type in meal_types %}
+                        <option value="{{ type }}">{{ type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Recipe</label>
+                    <select name="recipe_id" id="recipeSelect" class="form-control" required onchange="document.getElementById('recipeName').value = this.options[this.selectedIndex]?.text || ''">
+                        <option value="">Select a recipe</option>
+                        {% for recipe in recipes %}
+                        <option value="{{ recipe.id }}">{{ recipe.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="hidden" name="recipe_name" id="recipeName">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes (Optional)</label>
+                    <input type="text" name="notes" class="form-control" placeholder="e.g., With extra cheese">
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-plus"></i> Add to Planner
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Meal Planner Table -->
+    <table class="planner-table">
+        <thead>
+            <tr>
+                <th>Day</th>
+                {% for type in meal_types %}
+                <th>{{ type }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for day in days %}
+            <tr>
+                <td class="day-cell">{{ day }}</td>
+                {% for type in meal_types %}
+                <td class="meal-cell">
+                    {% if meals[day][type] %}
+                    <div class="meal-item">
+                        <span class="meal-name">{{ meals[day][type].name }}</span>
+                        {% if meals[day][type].notes %}
+                        <span class="meal-notes">{{ meals[day][type].notes }}</span>
+                        {% endif %}
+                        <a href="{{ url_for('remove_meal', plan_id=meals[day][type].plan_id) }}" class="remove-meal">
+                            <i class="fas fa-times-circle"></i> Remove
+                        </a>
+                    </div>
+                    {% else %}
+                    <span style="color: var(--gray-light);">—</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Quick Actions -->
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="{{ url_for('shopping_list') }}" class="btn btn-accent btn-lg">
+            <i class="fas fa-shopping-cart"></i> Generate Shopping List
+        </a>
+        <button onclick="window.print()" class="btn btn-outline btn-lg">
+            <i class="fas fa-print"></i> Print Planner
+        </button>
+    </div>
+</div>
+
+<script>
+// Auto-fill recipe name when selecting
+document.getElementById('recipeSelect').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    document.getElementById('recipeName').value = selected ? selected.text : '';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeBox - {% block title %}{% endblock %}</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="brand animate-float">
+            <i class="fas fa-utensils"></i>
+            RecipeBox
+        </div>
+        <nav>
+            <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}class="active"{% endif %}>
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="{{ url_for('recipes') }}" {% if request.endpoint == 'recipes' %}class="active"{% endif %}>
+                <i class="fas fa-book-open"></i> Recipes
+            </a>
+            <a href="{{ url_for('add_recipe') }}" {% if request.endpoint == 'add_recipe' %}class="active"{% endif %}>
+                <i class="fas fa-plus-circle"></i> Add
+            </a>
+            <a href="{{ url_for('saved') }}" {% if request.endpoint == 'saved' %}class="active"{% endif %}>
+                <i class="fas fa-heart"></i> Saved
+            </a>
+            <a href="{{ url_for('meal_planner') }}" {% if request.endpoint == 'meal_planner' %}class="active"{% endif %}>
+                <i class="fas fa-calendar-alt"></i> Planner
+            </a>
+            <a href="{{ url_for('shopping_list') }}" {% if request.endpoint == 'shopping_list' %}class="active"{% endif %}>
+                <i class="fas fa-shopping-cart"></i> List
+            </a>
+            <a href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}class="active"{% endif %}>
+                <i class="fas fa-user"></i> {{ session['username'] }}
+            </a>
+            <a href="{{ url_for('logout') }}" style="color: var(--danger);">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }} animate-fade-in-right">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4><i class="fas fa-utensils"></i> RecipeBox</h4>
+                <p>Your personal recipe manager with 50+ delicious recipes from around the world. Cook, plan, and enjoy!</p>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-link"></i> Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('home') }}"><i class="fas fa-chevron-right"></i> Home</a></li>
+                    <li><a href="{{ url_for('recipes') }}"><i class="fas fa-chevron-right"></i> All Recipes</a></li>
+                    <li><a href="{{ url_for('add_recipe') }}"><i class="fas fa-chevron-right"></i> Add Recipe</a></li>
+                    <li><a href="{{ url_for('meal_planner') }}"><i class="fas fa-chevron-right"></i> Meal Planner</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-tags"></i> Categories</h4>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('recipes', category='Vegetarian') }}"><i class="fas fa-chevron-right"></i> Vegetarian</a></li>
+                    <li><a href="{{ url_for('recipes', category='Non-Veg') }}"><i class="fas fa-chevron-right"></i> Non-Veg</a></li>
+                    <li><a href="{{ url_for('recipes', category='Dessert') }}"><i class="fas fa-chevron-right"></i> Desserts</a></li>
+                    <li><a href="{{ url_for('recipes', category='Healthy') }}"><i class="fas fa-chevron-right"></i> Healthy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 RecipeBox. Made with <i class="fas fa-heart" style="color: var(--danger);"></i> for food lovers</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                const flashes = document.querySelectorAll('.flash');
+                flashes.forEach(function(flash) {
+                    flash.style.opacity = '0';
+                    setTimeout(function() {
+                        flash.style.display = 'none';
+                    }, 500);
+                });
+            }, 5000);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
